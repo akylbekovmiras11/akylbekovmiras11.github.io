@@ -273,9 +273,9 @@ main, .topbar, .sidenav, .menu { position: relative; z-index: 2; }
 .proj--nfc .proj__art { background: radial-gradient(closest-side, rgba(120,103,255,.22), transparent); min-height: 180px; }
 .proj__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .dlg__muted a, .dlg p a { color: #c9d3ff; }
-.proj--talk { grid-column: 1 / -1; flex-direction: row; align-items: center; }
-.proj--talk .proj__art { flex: 0 0 220px; min-height: 0; }
-.proj--talk .proj__body { padding: 32px 36px 32px 0; }
+.proj--wide { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+.proj--wide .proj__art { flex: 0 0 220px; min-height: 0; }
+.proj--wide .proj__body { padding: 32px 36px 32px 0; }
 @keyframes float { 50% { transform: translateY(-10px); } }
 @keyframes wave { from { transform: scaleY(.55); } to { transform: scaleY(1.2); } }
 
@@ -389,11 +389,11 @@ main, .topbar, .sidenav, .menu { position: relative; z-index: 2; }
   .star::before, .star:nth-child(even)::before { left: -34px; right: auto; top: 16px; }
   .star::after, .star:nth-child(even)::after { display: none; }
   .gallery { grid-template-columns: 1fr; }
-  .proj--kalkan, .proj--resonance, .proj--book, .proj--claw, .proj--nfc, .proj--talk { grid-column: auto; grid-row: auto; }
+  .proj--kalkan, .proj--resonance, .proj--book, .proj--claw, .proj--nfc, .proj--wide { grid-column: auto; grid-row: auto; }
   .proj--kalkan .proj__art { min-height: 220px; }
-  .proj--talk { flex-direction: column; align-items: stretch; }
-  .proj--talk .proj__art { flex: none; min-height: 160px; }
-  .proj--talk .proj__body { padding: 0 24px 24px; }
+  .proj--wide { flex-direction: column; align-items: stretch; }
+  .proj--wide .proj__art { flex: none; min-height: 160px; }
+  .proj--wide .proj__body { padding: 0 24px 24px; }
   .awards { grid-template-columns: 1fr; }
   .award--hero { grid-template-columns: 1fr; }
   .impact { grid-template-columns: 1fr 1fr; }
@@ -451,3 +451,8 @@ main, .topbar, .sidenav, .menu { position: relative; z-index: 2; }
 @media (max-width: 1100px) { .fla-logo--edu { position: absolute; left: auto; bottom: auto; top: calc(clamp(26px, 3vw, 40px) + 5px); right: clamp(26px, 3vw, 40px); width: 120px; margin: 0; } }
 @media (max-width: 860px) { .role .fla-logo { left: auto; bottom: auto; top: 14px; right: clamp(26px, 3vw, 44px); width: 86px; } }
 @media (max-width: 600px) { .fla-logo--edu { top: 51px; width: 90px; } }
+
+/* DEPTH-7 */
+.proj--game .proj__art { background: radial-gradient(closest-side, rgba(82,120,255,.25), transparent); }
+.dlg__credits { font-size: 13px; line-height: 1.6; }
+.dlg__facts + p:not(.dlg__muted) { margin-top: 24px; }
