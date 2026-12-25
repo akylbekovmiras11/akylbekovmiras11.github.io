@@ -439,6 +439,22 @@
             </div>
           </article>
 
+          <article class="proj proj--wide proj--smog reveal">
+            <div class="proj__art" aria-hidden="true">
+              <svg viewBox="0 0 200 160"><path d="M10 112L52 52l22 28 30-46 34 50 18-22 34 50z" fill="rgba(82,120,255,.16)" stroke="#5278FF" stroke-width="3" stroke-linejoin="round"/><path d="M92 52l12-18 13 19-8 6-7-6z" fill="#EDF2FF"/><g fill="#101C38" stroke="#C9D3FF" stroke-width="2"><path d="M34 88h24v44H34z"/><path d="M64 100h20v32H64z"/><path d="M92 82h22v50H92z"/><path d="M122 96h18v36h-18z"/><path d="M146 106h24v26h-24z"/></g><path d="M12 112q22-10 44 0t44 0 44 0 44 0" fill="none" stroke="#ff8a66" stroke-width="5" stroke-linecap="round" opacity=".75"/><path d="M24 132q19-9 38 0t38 0 38 0 38 0" fill="none" stroke="#EDF2FF" stroke-width="5" stroke-linecap="round" opacity=".5"/><g fill="#ff8a66"><circle cx="28" cy="74" r="3"/><circle cx="84" cy="72" r="3"/><circle cx="132" cy="62" r="3"/><circle cx="172" cy="82" r="3"/></g></svg>
+            </div>
+            <div class="proj__body">
+              <p class="tag">Creator · Online</p>
+              <h3>Bishkek Smog</h3>
+              <p class="proj__lead">What the city is breathing, and what to do about it.</p>
+              <p>A website I created, with a 3D map of air pollution across Bishkek's four districts. It turns PM2.5 sensor readings into plain advice for schools, parents and residents.</p>
+              <div class="proj__actions">
+                <button class="btn btn--ghost btn--sm" data-open="dlg-smog">Open project</button>
+                <a class="btn btn--ghost btn--sm" href="https://smogbishkek.info" target="_blank" rel="noopener">Visit site ↗</a>
+              </div>
+            </div>
+          </article>
+
           <article class="proj proj--wide proj--game reveal">
             <div class="proj__art" aria-hidden="true">
               <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="rgba(82,120,255,.08)" stroke="#5278FF" stroke-width="3"/><circle cx="100" cy="100" r="56" fill="none" stroke="#5278FF" stroke-opacity=".5" stroke-width="1.5"/><circle cx="100" cy="100" r="28" fill="none" stroke="#5278FF" stroke-opacity=".5" stroke-width="1.5"/><path d="M100 16v168M16 100h168" stroke="#5278FF" stroke-opacity=".25" stroke-width="1.5"/><path d="M100 100L100 16A84 84 0 0 1 159 41z" fill="rgba(120,103,255,.4)"/><path d="M100 100L159 41" stroke="#EDF2FF" stroke-width="2.5" stroke-linecap="round"/><g fill="#C9D3FF"><circle cx="70" cy="74" r="3.5"/><circle cx="62" cy="86" r="3.5"/><circle cx="82" cy="126" r="3.5"/><circle cx="118" cy="142" r="3.5"/></g><circle cx="136" cy="78" r="7" fill="#ff8a66"/><circle cx="136" cy="78" r="13" fill="none" stroke="#ff8a66" stroke-opacity=".5" stroke-width="2"/></svg>
@@ -681,6 +697,27 @@
         <div><dt>Schedule</dt><dd>09:00–17:15</dd></div>
       </dl>
       <p class="dlg__muted">Status: in preparation. The exact date is still being agreed with the host venue. Follow along on <a href="https://www.instagram.com/resonance_hack" target="_blank" rel="noopener">Instagram @resonance_hack</a>.</p>
+    </div>
+  </dialog>
+
+  <dialog class="dlg" id="dlg-smog" aria-labelledby="dlg-smog-t">
+    <div class="dlg__inner">
+      <button class="dlg__close" data-close aria-label="Close">×</button>
+      <p class="tag">Creator · Online</p>
+      <h2 id="dlg-smog-t">Bishkek Smog</h2>
+      <p class="dlg__lead">What the city is breathing, and what to do about it.</p>
+      <p>Bishkek Smog compares fine dust (PM2.5) in each district with the World Health Organization daily guideline and explains what the number means for the day: walks, outdoor PE lessons and open windows.</p>
+      <dl class="dlg__facts">
+        <div><dt>Districts</dt><dd>4</dd></div>
+        <div><dt>Languages</dt><dd>RU, KG</dd></div>
+        <div><dt>Sensor data</dt><dd>Kyrgyzhydromet</dd></div>
+        <div><dt>WHO guideline</dt><dd>15 µg/m³</dd></div>
+      </dl>
+      <p>For schools: choose a district and get a ready-made morning message for parents and teachers. The site also keeps a history of the readings and explains where the data comes from.</p>
+      <p>My role: I created the site.</p>
+      <p>Next: a Telegram bot for morning messages and the first partner schools.</p>
+      <p class="dlg__muted">The readings are approximate, and the advice does not replace a doctor.</p>
+      <p class="dlg__go"><a class="btn btn--ghost btn--sm" href="https://smogbishkek.info" target="_blank" rel="noopener">Visit site ↗</a></p>
     </div>
   </dialog>
 

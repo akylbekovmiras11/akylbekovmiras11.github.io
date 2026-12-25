@@ -454,5 +454,9 @@ main, .topbar, .sidenav, .menu { position: relative; z-index: 2; }
 
 /* DEPTH-7 */
 .proj--game .proj__art { background: radial-gradient(closest-side, rgba(82,120,255,.25), transparent); }
+.proj--smog .proj__art { background: radial-gradient(closest-side, rgba(255,138,102,.18), transparent); }
 .dlg__credits { font-size: 13px; line-height: 1.6; }
 .dlg__facts + p:not(.dlg__muted) { margin-top: 24px; }
+#dlg-smog .dlg__facts { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+#dlg-smog .dlg__facts dd { font-size: clamp(15px, 4.4vw, 26px); }
+#dlg-smog .dlg__go { margin-top: 20px; }

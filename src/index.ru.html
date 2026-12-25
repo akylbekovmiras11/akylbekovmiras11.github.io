@@ -439,6 +439,22 @@
             </div>
           </article>
 
+          <article class="proj proj--wide proj--smog reveal">
+            <div class="proj__art" aria-hidden="true">
+              <svg viewBox="0 0 200 160"><path d="M10 112L52 52l22 28 30-46 34 50 18-22 34 50z" fill="rgba(82,120,255,.16)" stroke="#5278FF" stroke-width="3" stroke-linejoin="round"/><path d="M92 52l12-18 13 19-8 6-7-6z" fill="#EDF2FF"/><g fill="#101C38" stroke="#C9D3FF" stroke-width="2"><path d="M34 88h24v44H34z"/><path d="M64 100h20v32H64z"/><path d="M92 82h22v50H92z"/><path d="M122 96h18v36h-18z"/><path d="M146 106h24v26h-24z"/></g><path d="M12 112q22-10 44 0t44 0 44 0 44 0" fill="none" stroke="#ff8a66" stroke-width="5" stroke-linecap="round" opacity=".75"/><path d="M24 132q19-9 38 0t38 0 38 0 38 0" fill="none" stroke="#EDF2FF" stroke-width="5" stroke-linecap="round" opacity=".5"/><g fill="#ff8a66"><circle cx="28" cy="74" r="3"/><circle cx="84" cy="72" r="3"/><circle cx="132" cy="62" r="3"/><circle cx="172" cy="82" r="3"/></g></svg>
+            </div>
+            <div class="proj__body">
+              <p class="tag">Создатель · Онлайн</p>
+              <h3>Смог Бишкека</h3>
+              <p class="proj__lead">Чем дышит город и что с этим делать.</p>
+              <p>Мой сайт с 3D-картой загрязнения воздуха по четырём районам Бишкека. Он превращает показания датчиков PM2.5 в понятные советы для школ, родителей и жителей.</p>
+              <div class="proj__actions">
+                <button class="btn btn--ghost btn--sm" data-open="dlg-smog">Открыть проект</button>
+                <a class="btn btn--ghost btn--sm" href="https://smogbishkek.info" target="_blank" rel="noopener">Перейти на сайт ↗</a>
+              </div>
+            </div>
+          </article>
+
           <article class="proj proj--wide proj--game reveal">
             <div class="proj__art" aria-hidden="true">
               <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="rgba(82,120,255,.08)" stroke="#5278FF" stroke-width="3"/><circle cx="100" cy="100" r="56" fill="none" stroke="#5278FF" stroke-opacity=".5" stroke-width="1.5"/><circle cx="100" cy="100" r="28" fill="none" stroke="#5278FF" stroke-opacity=".5" stroke-width="1.5"/><path d="M100 16v168M16 100h168" stroke="#5278FF" stroke-opacity=".25" stroke-width="1.5"/><path d="M100 100L100 16A84 84 0 0 1 159 41z" fill="rgba(120,103,255,.4)"/><path d="M100 100L159 41" stroke="#EDF2FF" stroke-width="2.5" stroke-linecap="round"/><g fill="#C9D3FF"><circle cx="70" cy="74" r="3.5"/><circle cx="62" cy="86" r="3.5"/><circle cx="82" cy="126" r="3.5"/><circle cx="118" cy="142" r="3.5"/></g><circle cx="136" cy="78" r="7" fill="#ff8a66"/><circle cx="136" cy="78" r="13" fill="none" stroke="#ff8a66" stroke-opacity=".5" stroke-width="2"/></svg>
@@ -681,6 +697,27 @@
         <div><dt>Расписание</dt><dd>09:00–17:15</dd></div>
       </dl>
       <p class="dlg__muted">Статус: в подготовке. Точная дата ещё согласуется с площадкой. Следите за новостями в <a href="https://www.instagram.com/resonance_hack" target="_blank" rel="noopener">Instagram @resonance_hack</a>.</p>
+    </div>
+  </dialog>
+
+  <dialog class="dlg" id="dlg-smog" aria-labelledby="dlg-smog-t">
+    <div class="dlg__inner">
+      <button class="dlg__close" data-close aria-label="Закрыть">×</button>
+      <p class="tag">Создатель · Онлайн</p>
+      <h2 id="dlg-smog-t">Смог Бишкека</h2>
+      <p class="dlg__lead">Чем дышит город и что с этим делать.</p>
+      <p>«Смог Бишкека» сравнивает уровень мелкой пыли (PM2.5) в каждом районе с суточным ориентиром Всемирной организации здравоохранения и объясняет, что это значит на сегодня: для прогулок, физкультуры на улице и открытых окон.</p>
+      <dl class="dlg__facts">
+        <div><dt>Районы</dt><dd>4</dd></div>
+        <div><dt>Языки</dt><dd>RU, KG</dd></div>
+        <div><dt>Данные датчиков</dt><dd>Кыргызгидромет</dd></div>
+        <div><dt>Ориентир ВОЗ</dt><dd>15 мкг/м³</dd></div>
+      </dl>
+      <p>Для школ: можно выбрать район и получить готовое утреннее сообщение для родителей и учителей. На сайте также есть история показаний и объяснение, откуда берутся данные.</p>
+      <p>Моя роль: я создал этот сайт.</p>
+      <p>Дальше: Telegram-бот для утренних сообщений и первые школы-партнёры.</p>
+      <p class="dlg__muted">Показания ориентировочные, а советы не заменяют врача.</p>
+      <p class="dlg__go"><a class="btn btn--ghost btn--sm" href="https://smogbishkek.info" target="_blank" rel="noopener">Перейти на сайт ↗</a></p>
     </div>
   </dialog>
 
