@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Смог Бишкека</title>
-<meta name="claude:search" content="Интерактивный сайт о качестве воздуха в Бишкеке: 3D-карта четырёх районов, где высота и цвет показывают PM2.5, процент от суточного ориентира ВОЗ и совет, что делать сегодня. Показатели взяты из сводок Кыргызгидромета за октябрь и декабрь 2026 года, можно ввести свой замер. Тёмный атмосферный вид с горами, зданиями и смогом. Bishkek smog, air quality map, языки RU и KG.">
+<meta name="claude:search" content="Интерактивный сайт о качестве воздуха в Бишкеке: 3D-карта четырёх районов, где высота и цвет показывают PM2.5, процент от суточного ориентира ВОЗ и совет, что делать сегодня. Показатели датчиков Кыргызгидромета обновляются раз в час, есть график истории и сообщение для школ. Тёмный атмосферный вид с горами, зданиями и смогом. Bishkek smog, air quality map, языки RU и KG.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Живая 3D-карта смога в четырёх районах Бишкека: PM2.5 с датчиков Кыргызгидромета, сравнение с ориентиром ВОЗ и совет, что делать сегодня.">
+<meta property="og:title" content="Смог Бишкека"><meta property="og:description" content="Чем дышит город прямо сейчас. И что с этим делать.">
+<meta name="theme-color" content="#080b10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080b10'/%3E%3Cpath d='M4 22 12 9l5 8 3-5 8 10z' fill='%23e8edf2'/%3E%3Cpath d='M5 26h20' stroke='%23ff4545' stroke-width='2.500'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/site.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
@@ -13,9 +17,9 @@
 <header id="bar">
   <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 24 11 9l5 8 4-6 10 13z"/><path class="hz" d="M1 20h17M8 25h23M4 29h14"/></svg><span data-i="brand">Смог Бишкека</span></a>
   <nav id="nav" aria-label="Разделы">
-    <a href="#map" data-i="nMap">Карта</a><a href="#pm" data-i="nPm">Что такое PM2.5</a><a href="#advice" data-i="nAdv">Что делать</a><a href="#data" data-i="nData">Данные</a>
+    <a href="#map" data-i="nMap">Карта</a><a href="#advice" data-i="nAdv">Что делать</a><a href="#history" data-i="nHist">История</a><a href="#school" data-i="nSch">Для школ</a><a href="#data" data-i="nData">Данные</a>
   </nav>
-  <a class="tag" id="mode" href="#data">DELAYED</a>
+  <a class="tag" id="mode" href="#data">LIVE</a>
   <div class="lang" role="group" aria-label="Язык"><button data-lang="ru">RU</button><button data-lang="ky">KG</button></div>
 </header>
 
@@ -31,7 +35,6 @@
       <div class="head">
         <h1 data-i="h1">Смог Бишкека</h1>
         <p data-i="lead">Мы показываем, чем дышит город. И&nbsp;что&nbsp;с&nbsp;этим делать.</p>
-        <p class="now" hidden></p>
         <a class="cta" href="#map"><span data-i="open">Открыть 3D-карту</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13M4.500 10.500 10 16l5.500-5.500"/></svg></a>
       </div>
       <dl class="strip">
@@ -56,13 +59,28 @@
         <h3 id="pName"></h3>
         <div class="big"><b id="pPct"></b><span id="pOf"></span></div>
         <p id="pSt"></p>
-        <dl><div><dt>PM2.5</dt><dd id="pPm"></dd></div><div class="wide"><dt data-i="pTime">Обновлено</dt><dd id="pTime"></dd></div><div class="wide"><dt data-i="pSrc">Источник</dt><dd id="pSrc"></dd></div></dl>
+        <dl><div><dt>PM2.5</dt><dd id="pPm"></dd></div><div class="wide" id="pSensR"><dt data-i="pSens">Датчики</dt><dd id="pSens"></dd></div><div class="wide"><dt data-i="pTime">Обновлено</dt><dd id="pTime"></dd></div><div class="wide"><dt data-i="pSrc">Источник</dt><dd id="pSrc"></dd></div></dl>
         <div class="acts"><a href="#advice" class="cta sm" data-i="toAdv">Что делать</a><a id="gis" target="_blank" rel="noopener" data-i="gis">Открыть в 2ГИС</a></div>
       </aside>
-      <p class="hint" data-i="hint">Тяните, чтобы повернуть, нажмите на район</p>
+      <p class="hint" data-i="hint">Тяните, чтобы повернуть, нажмите на район или датчик</p>
     </div>
   </div>
   <div id="map"></div>
+</section>
+
+<section id="advice">
+  <div class="wrap">
+    <h2 data-i="aH">Что делать сегодня?</h2>
+    <div id="tabs2" role="group" aria-label="Район"></div>
+    <p id="aHead"></p><p id="aValid"></p>
+    <div id="recs">
+      <article data-k="walk"><svg viewBox="0 0 48 48"><circle cx="27" cy="8" r="4"/><path d="m24 16-7 5-2 8M24 16l6 7 7 2M24 16l-2 13 7 6 2 9M22 29l-3 8-7 6"/></svg><h3 data-i="aWalk">Прогулки</h3><strong></strong><p></p></article>
+      <article data-k="pe"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7v34M11 13c7 6 7 16 0 22M37 13c-7 6-7 16 0 22"/></svg><h3 data-i="aPe">Физкультура на улице</h3><strong></strong><p></p></article>
+      <article data-k="win"><svg viewBox="0 0 48 48"><path d="M9 6h30v36H9zM24 6v36M9 24h30M5 42h38"/></svg><h3 data-i="aWin">Окна</h3><strong></strong><p></p></article>
+    </div>
+    <p class="co" data-i="co">Если топите печью или газом, никогда не перекрывайте дымоход и вентиляцию. Угарный газ не пахнет и опасен для жизни.</p>
+    <p class="fine"><span data-i="med">Это общие рекомендации, а не консультация врача. Пороги обычно рассчитаны на среднее за несколько часов, поэтому один замер даёт приблизительный ответ. Источники для школ:</span> <a href="https://doh.wa.gov/sites/default/files/legacy/Documents/Pubs/334-332.pdf" target="_blank" rel="noopener" data-i="s1">департамент здравоохранения штата Вашингтон</a>, <a href="https://document.airnow.gov/todays-air-quality.pdf" target="_blank" rel="noopener" data-i="s2">AirNow, США</a>, <a href="https://www.ncbi.nlm.nih.gov/books/NBK574591/table/ch3.tab26/" target="_blank" rel="noopener" data-i="s3">ориентиры ВОЗ</a>, <a href="https://www.meteo.kg/air-quality" target="_blank" rel="noopener" data-i="s4">шкала Кыргызгидромета</a>.</p>
+  </div>
 </section>
 
 <section id="pm">
@@ -70,9 +88,6 @@
     <div class="two"><h2 data-i="pmH">300% — это втрое больше ориентира ВОЗ</h2><p data-i="pmP">PM2.5 — мельчайшие частицы, которые проникают глубоко в лёгкие. ВОЗ советует, чтобы в среднем за сутки их было не больше 15 мкг/м³. С этим числом сайт сравнивает каждый район.</p></div>
     <div id="bars"></div>
     <div class="calc"><code id="calc"></code><p id="mean"></p></div>
-    <h3 data-i="hH">Как менялся воздух с осени до зимы</h3>
-    <p class="fine" data-i="hP">PM2.5 в мкг/м³. Октябрьские числа разовые, следующие показывают среднее за неделю, поэтому точно сравнивать их нельзя. Нажмите на дату, чтобы увидеть её на карте.</p>
-    <div id="hist"></div>
     <h3 data-i="mixH">Это разные показатели</h3>
     <dl class="defs">
       <div><dt data-i="x1">Концентрация PM2.5</dt><dd data-i="x1p">Сколько микрограммов частиц в кубометре воздуха.</dd></div>
@@ -83,28 +98,36 @@
   </div>
 </section>
 
-<section id="advice">
+<section id="history">
   <div class="wrap">
-    <h2 data-i="aH">Что делать сегодня?</h2>
-    <div id="tabs2" role="group" aria-label="Район"></div>
-    <p class="now" data-adv="1" hidden></p>
-    <p id="aHead"></p><p id="aValid"></p>
-    <div id="recs">
-      <article data-k="walk"><svg viewBox="0 0 48 48"><circle cx="27" cy="8" r="4"/><path d="m24 16-7 5-2 8M24 16l6 7 7 2M24 16l-2 13 7 6 2 9M22 29l-3 8-7 6"/></svg><h3 data-i="aWalk">Прогулки</h3><strong></strong><p></p></article>
-      <article data-k="pe"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7v34M11 13c7 6 7 16 0 22M37 13c-7 6-7 16 0 22"/></svg><h3 data-i="aPe">Физкультура на улице</h3><strong></strong><p></p></article>
-      <article data-k="win"><svg viewBox="0 0 48 48"><path d="M9 6h30v36H9zM24 6v36M9 24h30M5 42h38"/></svg><h3 data-i="aWin">Окна</h3><strong></strong><p></p></article>
+    <div class="two"><h2 data-i="histH">Как менялся воздух</h2><p data-i="histP">PM2.5 по районам за каждый час, мкг/м³. Наведите на график или нажмите, чтобы увидеть точные значения.</p></div>
+    <div class="ctl"><div id="ranges" role="group" aria-label="Период"></div><div id="keys" role="group" aria-label="Районы"></div></div>
+    <div id="chart"><svg role="img" aria-label="График PM2.5 по районам"></svg><div id="ctip" hidden></div><p id="cnone" hidden></p></div>
+    <p class="fine" id="since"></p>
+    <h3 data-i="hH">Сводки Гидромета с октября</h3>
+    <p class="fine" data-i="hP">PM2.5 в мкг/м³. Гидромет сообщает, во сколько раз превышена норма, мы умножили это на норму 35 мкг/м³. Октябрьские числа разовые, следующие показывают среднее за неделю, поэтому точно сравнивать их нельзя. Нажмите на дату, чтобы увидеть её на карте.</p>
+    <div id="hist"></div>
+  </div>
+</section>
+
+<section id="school">
+  <div class="wrap">
+    <div class="sch">
+      <div><h2 data-i="sH">Безопасный воздух для школ</h2><p data-i="sP">Выберите район школы. Сайт составит готовое утреннее сообщение для родителей и учителей.</p>
+        <label><span data-i="sN">Название школы</span><input id="sName" autocomplete="off" maxlength="80" placeholder="Школа №5"></label>
+        <label><span data-i="fD">Район</span><select id="sD"></select></label>
+        <p class="fine" data-i="sAuto">Пока вы отправляете сообщение сами. Автоматическая рассылка появится, когда подключим Telegram-бота.</p></div>
+      <div class="bub"><pre id="sMsg"></pre><button class="cta" id="sCopy" type="button"></button><span id="sOk" role="status"></span></div>
     </div>
-    <p class="co" data-i="co">Если топите печью или газом, никогда не перекрывайте дымоход и вентиляцию. Угарный газ не пахнет и опасен для жизни.</p>
-    <p class="fine"><span data-i="med">Это общие рекомендации, а не консультация врача. Пороги обычно рассчитаны на среднее за несколько часов, поэтому один замер даёт приблизительный ответ. Источники для школ:</span> <a href="https://doh.wa.gov/sites/default/files/legacy/Documents/Pubs/334-332.pdf" target="_blank" rel="noopener" data-i="s1">департамент здравоохранения штата Вашингтон</a>, <a href="https://document.airnow.gov/todays-air-quality.pdf" target="_blank" rel="noopener" data-i="s2">AirNow, США</a>, <a href="https://www.ncbi.nlm.nih.gov/books/NBK574591/table/ch3.tab26/" target="_blank" rel="noopener" data-i="s3">ориентиры ВОЗ</a>.</p>
   </div>
 </section>
 
 <section id="data">
   <div class="wrap">
-    <div class="two"><h2 data-i="dH">Откуда мы знаем, чем дышит город?</h2><p data-i="dP">Числа по районам взяты из сводок Кыргызгидромета. Там указано, во сколько раз превышена норма, и мы умножаем это на норму 35 мкг/м³.</p></div>
+    <div class="two"><h2 data-i="dH">Откуда мы знаем, чем дышит город?</h2><p data-i="dP">Сайт проверяет датчики Кыргызгидромета каждые полчаса. Число района — медиана его датчиков: половина показывает меньше, половина больше. Поэтому один сломанный датчик не меняет итог.</p></div>
     <div id="srcs"></div>
     <dl id="legend"></dl>
-    <div class="plan"><div id="rings" aria-hidden="true"></div><p><b>0</b> <span data-i="planZ">датчиков подключено напрямую</span></p><p><b>18</b> <span data-i="planN">станций запланировано</span></p><p class="note" data-i="plan">Это станции по договору мэрии с CityAir, о котором сообщили 9 декабря. Они только запланированы, поэтому на карте их нет.</p></div>
+    <div class="plan"><div id="rings" aria-hidden="true"></div><p><b id="nSens">–</b> <span data-i="planZ">датчиков работает сейчас</span></p><p><b>18</b> <span data-i="planN">станций запланировано</span></p><p class="note" data-i="plan">Это станции по договору мэрии с CityAir, о котором сообщили 9 декабря. Они только запланированы, поэтому на карте их нет.</p></div>
     <p class="warn" data-i="warn">Количество доступных датчиков ограничено. Показатели не обязательно отражают качество воздуха во всех частях района.</p>
     <form id="own" novalidate>
       <div class="ft"><h3 data-i="fH">Введите свой замер</h3><p data-i="fP">Возьмите число с датчика, которому доверяете. Карта, процент и совет пересчитаются сразу. Через 3 часа совет скроется.</p></div>
@@ -118,7 +141,7 @@
   </div>
 </section>
 </main>
-<footer><div class="wrap"><p data-i="foot">«Смог Бишкека» помогает школам и семьям превращать цифры в понятные решения. Дальше: реальные данные, история, аналитика и страница для школ.</p><p class="fine" data-i="tech">Границы, улицы и здания: © участники OpenStreetMap, OpenMapTiles, OpenFreeMap. Рельеф: Terrain Tiles (Mapzen, SRTM). Границы могут отличаться от официальных после реформы 2025 года.</p><p class="fine" data-i="haze">Дымка — условное изображение данных, а не снимок атмосферы. Границы из OpenStreetMap, высота зданий увеличена.</p><button id="fx"></button></div></footer>
+<footer><div class="wrap"><p data-i="foot">«Смог Бишкека» помогает школам и семьям превращать цифры в понятные решения. Дальше: Telegram-бот и первые школы.</p><p class="fine" data-i="tech">Границы, улицы и здания: © участники OpenStreetMap, OpenMapTiles, OpenFreeMap. Рельеф: Terrain Tiles (Mapzen, SRTM). Границы могут отличаться от официальных после реформы 2025 года.</p><p class="fine" data-i="haze">Дымка — условное изображение данных, а не снимок атмосферы. Границы из OpenStreetMap, высота зданий увеличена.</p><button id="fx"></button></div></footer>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

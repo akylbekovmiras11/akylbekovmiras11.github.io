@@ -13,8 +13,7 @@ float fogAmt(vec3 w){
 vec3 smog(vec3 c, vec3 w){ return mix(c, fogCol(w.y), clamp(fogAmt(w),0.,.97)); }
 float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }`;
 
-export const BASE = .16, PER_PM = .034;                 // высота: км на 1 мкг/м³
-const height = pm => pm == null ? .05 : BASE + Math.min(pm, 210) * PER_PM;
+const BASE = .16;   // высота района: BASE + PM2.5 × per, где per подбирается так, чтобы самый грязный район был не выше 4,6 км
 const ease = (a, b, dt, s) => a + (b - a) * (1 - Math.exp(-dt * s));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
@@ -24,7 +23,7 @@ export function createScene(canvas, data, cb) {
   gl.outputColorSpace = T.LinearSRGBColorSpace;
   gl.setClearColor(0x080b10);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, .05, 160);
-  const U = { uDens: { value: .08 }, uRed: { value: .3 }, uTime: { value: 0 }, uB: { value: 4 } };
+  const U = { uDens: { value: .08 }, uRed: { value: .3 }, uTime: { value: 0 }, uStep: { value: .5 }, uB: { value: 4 } };
   const mat = (o) => new T.ShaderMaterial({ ...o, uniforms: { ...U, ...(o.uniforms || {}) } });
 
   // Небо
@@ -64,6 +63,7 @@ export function createScene(canvas, data, cb) {
   }
 
   // Районы
+  const SENS = { uShow: { value: 0 }, uPx: { value: 1 } };
   const box = new T.BoxGeometry(1, 1, 1).translate(0, .5, 0), D = {}, picks = [];
   for (const d of data.districts.districts) {
     const g = new T.Group(), top = new T.Group(); g.add(top); scene.add(g);
@@ -72,11 +72,11 @@ export function createScene(canvas, data, cb) {
     const eg = new T.ExtrudeGeometry(shapes, { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2);
     const body = new T.Mesh(eg, mat({ uniforms: u, side: T.DoubleSide,
       vertexShader: `varying vec3 w,n; varying float y; void main(){ y=position.y; n=normal; w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
-      fragmentShader: `varying vec3 w,n; varying float y; uniform vec3 uC; uniform float uH,uSel,uData; ${SMOG}
+      fragmentShader: `varying vec3 w,n; varying float y; uniform vec3 uC; uniform float uH,uSel,uData,uStep; ${SMOG}
         void main(){ vec3 c;
           if(abs(n.y)>.5){ c=mix(vec3(.085,.108,.14), uC, .25+.13*uSel); }
           else { float l=.62+.38*abs(dot(normalize(n),normalize(vec3(.5,0.,-.85)))); float a=y*uH;
-            float b=abs(fract((a-${BASE.toFixed(2)})/${(PER_PM * 15).toFixed(3)}+.5)-.5)*${(PER_PM * 15).toFixed(3)}; float ln=(1.-smoothstep(0.,max(fwidth(a)*1.3,.008),b))*step(${(BASE + .1).toFixed(2)},a)*uData;
+            float b=abs(fract((a-${BASE.toFixed(2)})/uStep+.5)-.5)*uStep; float ln=(1.-smoothstep(0.,max(fwidth(a)*1.3,.008),b))*step(${(BASE + .1).toFixed(2)},a)*uData;
             c=uC*(.14+.62*pow(y,1.6))*l*(1.+.35*uSel); c=mix(c,c*.25,ln*.75); c+=uC*.5*smoothstep(1.-.05/max(uH,.06),1.,y);
           }
           gl_FragColor=vec4(smog(c,w),1.); }` }));
@@ -118,7 +118,12 @@ export function createScene(canvas, data, cb) {
             c+=lamp*(on*near*.72+.10*(1.-near)*step(.3,s)); }
           gl_FragColor=vec4(smog(c,w),1.); }` }));
     bm.frustumCulled = false; top.add(bm);
-    D[d.id] = { d, g, top, body, u, h: .05, pm: null, hover: 0, sel: 0, col: new T.Color(.4, .4, .4), to: new T.Color(.4, .4, .4) };
+    // Датчики
+    const sm = new T.Points(new T.BufferGeometry(), mat({ uniforms: SENS, transparent: true, depthWrite: false, depthTest: false,
+      vertexShader: `attribute vec3 c; attribute float s; varying vec3 k; varying float q; uniform float uPx; void main(){ k=c; q=s; gl_PointSize=26.*uPx; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: `varying vec3 k; varying float q; uniform float uShow,uTime; void main(){ float d=length(gl_PointCoord-.5)*26.; float r=mod(uTime*.45+q,1.); float a=smoothstep(4.6,3.6,d); float ring=smoothstep(1.4,0.,abs(d-4.-r*8.))*(1.-r)*.8; float e=smoothstep(6.2,5.2,d); vec3 c=mix(vec3(.03,.04,.06),mix(k,vec3(1.),.35),a); gl_FragColor=vec4(mix(k,c,e),max(e,ring)*uShow); }` }));
+    sm.frustumCulled = false; sm.renderOrder = 7; sm.visible = false; top.add(sm);
+    D[d.id] = { d, g, top, sm, sens: [], body, u, h: .05, pm: null, hover: 0, sel: 0, col: new T.Color(.4, .4, .4), to: new T.Color(.4, .4, .4) };
   }
 
   // Клубы смога
@@ -149,7 +154,7 @@ export function createScene(canvas, data, cb) {
 
   // Камера: из-под смога у центра города (0) к карте районов (1). Смотрим с севера на юг, на горы.
   const MAP = { az: 0, pol: .98, dist: 35 }, V = { ...MAP }, C = { ...MAP }, tgt = new T.Vector3(0, 0, 1.2), tc = tgt.clone();
-  let prog = 0, pc = 0, pan = { x: 0, y: 0 }, px = 0, py = 0, mx = 0, my = 0, W = 1, H = 1, fx = true, still = false, run = false, last = 0, sel = null, avg = null, dirty = 9;
+  let per = .034, perTo = .034, prog = 0, pc = 0, pan = { x: 0, y: 0 }, px = 0, py = 0, mx = 0, my = 0, W = 1, H = 1, fx = true, still = false, run = false, last = 0, sel = null, avg = null, dirty = 9;
   const a = new T.Vector3(), b = new T.Vector3(), l = new T.Vector3(), l0 = new T.Vector3();
 
   function size() { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; gl.setPixelRatio(Math.min(devicePixelRatio, fx ? 1.6 : 1)); gl.setSize(W, H, false); cam.aspect = W / H; SU.uP.value = gl.getPixelRatio(); dirty = 9; }
@@ -158,9 +163,10 @@ export function createScene(canvas, data, cb) {
     pc = still ? prog : ease(pc, prog, dt, 5); const k = smooth(pc);
     for (const m of ['az', 'pol', 'dist']) C[m] = still ? V[m] : ease(C[m], V[m], dt, 6); tc.lerp(tgt, still ? 1 : 1 - Math.exp(-dt * 5));
     mx = ease(mx, px, dt, 3); my = ease(my, py, dt, 3);
+    per = still ? perTo : ease(per, perTo, dt, 3); U.uStep.value = per * 15; SENS.uShow.value = smooth(pc * 4 - 3); SENS.uPx.value = gl.getPixelRatio();
     let max = 0, hs = 0;
     for (const id in D) { const o = D[id], s = id === sel ? 1 : 0; o.sel = still ? s : ease(o.sel, Math.max(s, o.hover * .55), dt, 8);
-      const goal = mix(.03, height(o.pm) + o.hover * .22, smooth(pc * 1.6 - .5)); o.h = still ? goal : ease(o.h, goal, dt, 4); max = Math.max(max, Math.abs(goal - o.h)); hs += o.h / 4;
+      const goal = mix(.03, (o.pm == null ? .05 : BASE + o.pm * per) + o.hover * .22, smooth(pc * 1.6 - .5)); o.h = still ? goal : ease(o.h, goal, dt, 4); max = Math.max(max, Math.abs(goal - o.h)); hs += o.h / 4;
       o.body.scale.y = o.h; o.top.position.y = o.h; o.u.uH.value = o.h; o.u.uSel.value = o.sel * k; o.u.uData.value = o.pm == null ? 0 : 1; o.col.lerp(o.to, still ? 1 : 1 - Math.exp(-dt * 4)); o.u.uC.value.copy(o.col); }
     const p = avg == null ? 20 : avg, q = Math.min(1, p / 170);
     U.uDens.value = still ? mix(.018 + .15 * q, .02 + .10 * q, k) : ease(U.uDens.value, mix(.018 + .15 * q, .02 + .10 * q, k), dt, 2); U.uRed.value = still ? .04 + .82 * smooth((p + 12) / 150) : ease(U.uRed.value, .04 + .82 * smooth((p + 12) / 150), dt, 2);
@@ -180,6 +186,7 @@ export function createScene(canvas, data, cb) {
 
   const ray = new T.Raycaster(), pt = new T.Vector2();
   const pick = (x, y) => { if (pc < .8) return null; const r = canvas.getBoundingClientRect(); pt.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); ray.setFromCamera(pt, cam); const h = ray.intersectObjects(picks, false)[0]; return h ? h.object.userData.id : null; };
+  const sv = new T.Vector3(), near = (x, y, lim) => { const r = canvas.getBoundingClientRect(); let best = null, m = lim; for (const id in D) for (const s of D[id].sens) { sv.set(s.p[0], D[id].h + s.p[1], s.p[2]).project(cam); const q = Math.hypot((sv.x + 1) / 2 * r.width - (x - r.left), (1 - sv.y) / 2 * r.height - (y - r.top)); if (q < m) { m = q; best = s; } } return best; };
   const hover = id => { for (const k in D) D[k].hover = k === id ? 1 : 0; kick(); };
   const clamp = () => { V.dist = Math.max(15, Math.min(50, V.dist)); V.pol = Math.max(.12, Math.min(1.32, V.pol)); };
   const P = new Map(); let moved = 0, pinch = 0;
@@ -187,20 +194,23 @@ export function createScene(canvas, data, cb) {
   canvas.addEventListener('pointermove', e => {
     const r = canvas.getBoundingClientRect(); px = (e.clientX - r.left) / r.width * 2 - 1; py = (e.clientY - r.top) / r.height * 2 - 1;
     const q = P.get(e.pointerId);
-    if (!q) { if (e.pointerType === 'mouse') { const id = pick(e.clientX, e.clientY); hover(id); canvas.style.cursor = id ? 'pointer' : 'grab'; cb.hover(id, e.clientX - r.left, e.clientY - r.top); } return; }
+    if (!q) { if (e.pointerType === 'mouse') { const s = pc < .8 ? null : near(e.clientX, e.clientY, 11), id = s ? s.d : pick(e.clientX, e.clientY); hover(id); canvas.style.cursor = id ? 'pointer' : 'grab'; cb.hover(id, e.clientX - r.left, e.clientY - r.top, s); } return; }
     const dx = e.clientX - q[0], dy = e.clientY - q[1]; P.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
     if (P.size === 2) { const [m, n] = [...P.values()], d = Math.hypot(m[0] - n[0], m[1] - n[1]); if (pinch) V.dist *= pinch / d; pinch = d; }
     else { V.az -= dx * .006; if (e.pointerType === 'mouse') V.pol -= dy * .004; cb.hover(null); }
     clamp(); kick(); });
-  const up = e => { if (P.has(e.pointerId) && P.size === 1 && moved < 7 && e.type === 'pointerup') { const id = pick(e.clientX, e.clientY); if (id) cb.pick(id); } P.delete(e.pointerId); pinch = 0; };
+  const up = e => { if (P.has(e.pointerId) && P.size === 1 && moved < 7 && e.type === 'pointerup') { const r = canvas.getBoundingClientRect(), s = near(e.clientX, e.clientY, e.pointerType === 'mouse' ? 11 : 18), id = s ? s.d : pick(e.clientX, e.clientY); if (id) cb.pick(id); if (e.pointerType !== 'mouse') cb.hover(s ? id : null, e.clientX - r.left, e.clientY - r.top, s); } P.delete(e.pointerId); pinch = 0; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('pointerleave', () => { hover(null); cb.hover(null); });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; hover(null); cb.hover(null); });
   canvas.addEventListener('wheel', e => { if (!e.ctrlKey || pc < .8) return; e.preventDefault(); V.dist *= 1 + e.deltaY * .006; clamp(); kick(); }, { passive: false });
   new ResizeObserver(size).observe(canvas); size();
 
   return {
     D,
-    data(map, mean) { avg = mean; for (const id in D) { D[id].pm = map[id].pm; D[id].to.setRGB(...map[id].c.map(v => v / 255)); } kick(); },
+    data(map, mean) { avg = mean; perTo = Math.min(.034, 4.6 / Math.max(1, ...Object.values(map).map(v => v.pm || 0))); for (const id in D) { D[id].pm = map[id].pm; D[id].to.setRGB(...map[id].c.map(v => v / 255)); } kick(); },
+    sensors(list) { for (const id in D) { const o = D[id], l = o.sens = list.filter(s => s.d === id); o.sm.visible = !!l.length; if (!l.length) continue;
+      const g = new T.BufferGeometry(), O = data.districts; g.setAttribute('position', new T.Float32BufferAttribute(l.flatMap(s => { s.p = [(s.lon - O.origin[0]) * O.kx, .16, -(s.lat - O.origin[1]) * O.ky]; return s.p; }), 3));
+      g.setAttribute('c', new T.Float32BufferAttribute(l.flatMap(s => s.c.map(v => v / 255)), 3)); g.setAttribute('s', new T.Float32BufferAttribute(l.map((s, i) => i * .37 % 1), 1)); o.sm.geometry.dispose(); o.sm.geometry = g; } kick(); },
     select(id, focus) { sel = id; if (focus) { const [x, y] = D[id].d.label; tgt.set(x * .42, 0, -y * .42 + .6); } kick(); },
     progress(p) { prog = p; kick(); }, jump(p) { prog = pc = p; kick(); },
     pan(x, y) { pan = { x, y }; kick(); },
