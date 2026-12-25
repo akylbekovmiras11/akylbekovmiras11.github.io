@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, smog-bishkek]
-    paths: ['smog/tools/**', '.github/workflows/smog-data.yml']
+    paths: ['smog-app/tools/**', '.github/workflows/smog-data.yml']
 permissions:
   contents: write
 concurrency:
@@ -31,7 +31,7 @@ jobs:
             cd ../out && git checkout --orphan smog-data && git rm -rfq .
           fi
       - name: Забрать показания
-        run: node smog/tools/fetch.mjs ../out
+        run: node smog-app/tools/fetch.mjs ../out
       - name: Сохранить
         run: |
           cd ../out
