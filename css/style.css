@@ -460,3 +460,5 @@ main, .topbar, .sidenav, .menu { position: relative; z-index: 2; }
 #dlg-smog .dlg__facts { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 #dlg-smog .dlg__facts dd { font-size: clamp(15px, 4.4vw, 26px); }
 #dlg-smog .dlg__go { margin-top: 20px; }
+
+.dlg__inner > .tag { padding-right: 56px; }
