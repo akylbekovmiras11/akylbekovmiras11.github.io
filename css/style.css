@@ -462,3 +462,4 @@ main, .topbar, .sidenav, .menu { position: relative; z-index: 2; }
 #dlg-smog .dlg__go { margin-top: 20px; }
 
 .dlg__inner > .tag { padding-right: 56px; }
+#dlg-smog .dlg__go { display: flex; flex-wrap: wrap; gap: 10px; }
