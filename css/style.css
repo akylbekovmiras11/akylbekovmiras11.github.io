@@ -226,7 +226,7 @@ main, .topbar, .sidenav, .menu { position: relative; z-index: 2; }
 .edu h3 { font-size: 22px; margin-bottom: 10px; }
 .edu p { color: var(--c-muted); margin: 0; }
 .edu .tag { margin-bottom: 14px; }
-.edu__side--next { grid-column: auto; }
+.edu__side--next { grid-column: 1 / -1; }
 .edu__side--next .tag { color: var(--c-violet); }
 
 /* ---------- leadership ---------- */
@@ -332,13 +332,13 @@ main, .topbar, .sidenav, .menu { position: relative; z-index: 2; }
 .skill ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; color: var(--c-muted); font-size: 15.5px; }
 .skill li { padding-left: 18px; position: relative; }
 .skill li::before { content: "✦"; position: absolute; left: 0; top: 0; font-size: 10px; color: var(--c-blue); line-height: 2.4; }
-.skill .langs li, .skill .chips li { padding-left: 0; }
+.skill .langs li { padding-left: 0; }
 .skill .langs li::before, .skill .chips li::before { content: none; }
 .langs li { display: flex; justify-content: space-between; border-bottom: 1px solid var(--c-line); padding-bottom: 10px; }
 .langs span { color: var(--c-text); }
 .langs em { font-family: var(--body); font-style: normal; color: var(--c-muted); }
 .skill .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips li { border: 1px solid var(--c-line); border-radius: 999px; padding: 4px 14px; color: var(--c-text); font-size: 14px; }
+.skill .chips li { border: 1px solid var(--c-line); border-radius: 999px; padding: 4px 14px; color: var(--c-text); font-size: 14px; }
 
 /* ---------- vision ---------- */
 .vision { min-height: 110svh; display: flex; align-items: center; }
@@ -376,7 +376,7 @@ main, .topbar, .sidenav, .menu { position: relative; z-index: 2; }
   .sidenav { display: none; }
   .edu { grid-template-columns: 1fr 1fr; }
   .edu__main { grid-row: auto; grid-column: 1 / -1; min-height: 0; }
-  .edu__side--next { grid-column: auto; }
+  .edu__side--next { grid-column: 1 / -1; }
   .skills { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 860px) {
