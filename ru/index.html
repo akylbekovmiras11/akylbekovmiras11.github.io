@@ -2,14 +2,11 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <title>Мирас Акылбеков</title>
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://mirastellar.pro/">
-  <script>
-    var q = '?lang=ru';
-    try { localStorage.setItem('lang', 'ru'); q = ''; } catch (e) {}
-    location.replace('../' + q + location.hash);
-  </script>
+  <script src="../js/ru-redirect.js"></script>
   <meta http-equiv="refresh" content="0; url=../?lang=ru">
 </head>
 <body>

@@ -5,6 +5,7 @@ Personal portfolio site. Static files, served by GitHub Pages; no build step is 
 - `src/index.ru.html` — the same page in Russian, used only to build `js/i18n-ru.js`. Keep its structure identical to `index.html`; change only text. After editing either file run `python3 tools/build_i18n.py`
 - `js/i18n.js` — EN/RU switch on the same page (choice saved in localStorage, `?lang=ru` also works)
 - `ru/index.html` — redirect from the old /ru/ address to the main page in Russian
+- `js/ru-redirect.js` — the script of that redirect
 - `css/style.css` — design system and layout
 - `js/main.js` — loader, menu, chapter tracking, reveals, counters, project dialogs, Kalkan demo
 - `src/universe.js`, `src/entry.js` — the three.js universe (planets, stars, nebulae, camera per chapter)
@@ -13,3 +14,8 @@ Personal portfolio site. Static files, served by GitHub Pages; no build step is 
 
 Without WebGL the page falls back to a static sky; with "reduce motion" turned on, animation stops.
 - `CNAME` — custom domain (mirastellar.pro) for GitHub Pages; do not delete
+
+## Security
+The `Content-Security-Policy` meta tag in every page lets the browser run only this site's own files, plus Google Fonts.
+Inline scripts, inline `style="..."` attributes, forms, iframes, `fetch` and `innerHTML` are blocked. If you add one of them
+or a new outside service, extend the policy in both `index.html` and `src/index.ru.html`, then run `python3 tools/build_i18n.py`.
