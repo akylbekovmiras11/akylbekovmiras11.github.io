@@ -179,7 +179,7 @@
           ? { t: isRU() ? 'Высокий риск' : 'High risk', c: '#ff8a66', bg: 'rgba(228,87,46,.18)' }
           : n >= 1 ? { t: isRU() ? 'Есть тревожные признаки' : 'Some warning signs', c: '#eeb44b', bg: 'rgba(238,180,75,.16)' }
           : { t: isRU() ? 'Похоже на обычное' : 'Looks ordinary', c: '#4fc38a', bg: 'rgba(79,195,138,.14)' };
-        out.innerHTML = '';
+        out.textContent = '';
         var q = document.createElement('p'); q.className = 'demo__quote'; q.textContent = '“' + msg + '”';
         var badge = document.createElement('span'); badge.className = 'demo__badge'; badge.textContent = lvl.t;
         badge.style.color = lvl.c; badge.style.background = lvl.bg;
@@ -204,7 +204,7 @@
       el.textContent = t.toLocaleString(isRU() ? 'ru-RU' : 'en-US');
     });
     document.querySelectorAll('[data-demo]').forEach(function (box) {
-      box.querySelector('.demo__out').innerHTML = '';
+      box.querySelector('.demo__out').textContent = '';
       box.querySelectorAll('button[data-msg]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
     });
   });
